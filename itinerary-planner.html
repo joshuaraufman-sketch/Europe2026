@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raufman Family · Europe 2026 — Trip Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f4efe4;
+    --paper-2:#ece4d3;
+    --card:#fbf8f0;
+    --ink:#23211c;
+    --ink-soft:#5d574b;
+    --line:#d9cfba;
+    --line-soft:#e6ddca;
+    --cph:#b5402f;   /* Copenhagen */
+    --ams:#d2792b;   /* Amsterdam */
+    --par:#33507e;   /* Paris */
+    --accent:#23211c;
+    --good:#3f7a4f;
+    --shadow:0 1px 2px rgba(35,33,28,.06), 0 6px 18px rgba(35,33,28,.08);
+    --shadow-lift:0 8px 28px rgba(35,33,28,.20);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:"Hanken Grotesk",system-ui,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 600px at 12% -10%, #fbf6ea 0%, transparent 60%),
+      radial-gradient(1000px 500px at 100% 0%, #f1e9d6 0%, transparent 55%),
+      var(--paper);
+    -webkit-font-smoothing:antialiased;
+    display:flex;flex-direction:column;height:100vh;overflow:hidden;
+  }
+
+  /* ---------- Header ---------- */
+  header{
+    padding:18px 24px 14px;
+    border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg, rgba(251,248,240,.7), rgba(244,239,228,.2));
+    flex:0 0 auto;
+  }
+  .head-row{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+  .title-wrap{min-width:0}
+  .kicker{
+    font-family:"Space Mono",monospace;font-size:11px;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--ink-soft);margin:0 0 2px;
+  }
+  h1{
+    font-family:"Instrument Serif",Georgia,serif;font-weight:400;
+    font-size:clamp(30px,4vw,46px);line-height:.98;margin:0;letter-spacing:.2px;
+  }
+  h1 em{font-style:italic;color:var(--cph)}
+  .sub{color:var(--ink-soft);font-size:13.5px;margin-top:4px}
+  .legend{display:flex;gap:14px;margin-top:8px;flex-wrap:wrap}
+  .legend span{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-soft)}
+  .dot{width:9px;height:9px;border-radius:50%}
+
+  .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  button.tool{
+    font-family:"Hanken Grotesk",sans-serif;font-size:12.5px;font-weight:600;
+    color:var(--ink);background:var(--card);border:1px solid var(--line);
+    padding:8px 12px;border-radius:8px;cursor:pointer;transition:.15s;
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  button.tool:hover{border-color:var(--ink);transform:translateY(-1px)}
+  button.tool.danger:hover{border-color:var(--cph);color:var(--cph)}
+  .save-pill{
+    font-family:"Space Mono",monospace;font-size:11px;letter-spacing:.06em;
+    color:var(--ink-soft);display:inline-flex;align-items:center;gap:6px;margin-right:4px;
+  }
+  .save-pill .dot{background:var(--ink-soft);transition:.2s}
+  .save-pill.saved .dot{background:var(--good)}
+  .save-pill.saved{color:var(--good)}
+
+  /* ---------- Board ---------- */
+  .board-wrap{flex:1 1 auto;overflow:auto;padding:20px 24px 28px}
+  .board{display:flex;gap:18px;align-items:flex-start;min-height:100%}
+  .col{
+    flex:0 0 292px;width:292px;background:rgba(251,248,240,.55);
+    border:1px solid var(--line-soft);border-radius:14px;
+    box-shadow:var(--shadow);display:flex;flex-direction:column;
+    max-height:calc(100vh - 168px);
+  }
+  .col-head{padding:12px 14px 10px;border-bottom:1px solid var(--line-soft);position:relative}
+  .col-head::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:14px 0 0 0;background:var(--city)}
+  .col-meta{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .dow{font-family:"Space Mono",monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+  .city-badge{
+    font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--city);background:color-mix(in srgb,var(--city) 12%,transparent);
+    padding:3px 8px;border-radius:999px;
+  }
+  .col-title{
+    font-family:"Instrument Serif",Georgia,serif;font-size:22px;line-height:1.05;
+    margin:4px 0 0;outline:none;border-radius:4px;
+  }
+  .col-title:focus{background:color-mix(in srgb,var(--city) 9%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--city) 30%,transparent)}
+  .day-note{
+    font-size:12.5px;font-style:italic;color:var(--ink-soft);margin-top:6px;
+    outline:none;border-radius:4px;min-height:1em;
+  }
+  .day-note:empty::before{content:"+ note for the day";font-style:normal;color:#b3a98f;font-size:11.5px}
+  .day-note:focus{background:#fff;box-shadow:0 0 0 2px var(--line)}
+
+  .acts{padding:10px 12px;overflow-y:auto;flex:1 1 auto;min-height:40px}
+  .acts.drop-empty{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--city) 35%,transparent);border-radius:10px}
+
+  .card{
+    background:var(--card);border:1px solid var(--line-soft);border-radius:10px;
+    padding:9px 10px 9px 12px;margin-bottom:9px;box-shadow:var(--shadow);
+    display:grid;grid-template-columns:1fr auto;gap:6px;cursor:pointer;
+    position:relative;transition:border-color .15s, transform .05s;
+    border-left:3px solid var(--city);
+  }
+  .card:hover{border-color:#c9bda1}
+  .card:hover .del{opacity:1}
+  .card.dragging{opacity:.35}
+  .card .time{font-family:"Space Mono",monospace;font-size:11px;font-weight:700;color:var(--city);letter-spacing:.02em}
+  .card .text{font-size:14px;line-height:1.32;margin-top:1px;color:var(--ink)}
+  .card .note{font-size:12px;font-style:italic;color:var(--ink-soft);margin-top:3px;line-height:1.3}
+  .card .right{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:4px}
+  .handle{
+    cursor:grab;color:#bdb29a;font-size:15px;line-height:1;padding:2px 2px;border-radius:5px;
+    touch-action:none;user-select:none;
+  }
+  .handle:hover{color:var(--ink);background:var(--line-soft)}
+  .handle:active{cursor:grabbing}
+  .del{
+    opacity:0;border:none;background:none;cursor:pointer;color:#bdb29a;font-size:14px;
+    padding:0 2px;border-radius:5px;transition:.15s;line-height:1;
+  }
+  .del:hover{color:var(--cph)}
+
+  .placeholder{
+    border:2px dashed color-mix(in srgb,var(--city) 50%,#bdb29a);
+    background:color-mix(in srgb,var(--city) 7%,transparent);
+    border-radius:10px;margin-bottom:9px;height:46px;
+  }
+  .ghost{
+    position:fixed;pointer-events:none;z-index:9999;box-shadow:var(--shadow-lift);
+    transform:rotate(-1.5deg);opacity:.97;
+  }
+
+  .col-foot{padding:8px 12px 12px}
+  .add-act{
+    width:100%;border:1px dashed var(--line);background:none;color:var(--ink-soft);
+    font-family:"Hanken Grotesk",sans-serif;font-size:12.5px;font-weight:600;
+    padding:8px;border-radius:8px;cursor:pointer;transition:.15s;
+  }
+  .add-act:hover{border-color:var(--city);color:var(--city)}
+
+  .add-day{
+    flex:0 0 130px;align-self:stretch;border:1px dashed var(--line);background:none;
+    border-radius:14px;color:var(--ink-soft);font-weight:600;font-size:13px;cursor:pointer;
+    min-height:160px;transition:.15s;font-family:inherit;
+  }
+  .add-day:hover{border-color:var(--ink);color:var(--ink)}
+
+  /* ---------- Modal ---------- */
+  .overlay{position:fixed;inset:0;background:rgba(35,33,28,.32);display:none;align-items:center;justify-content:center;z-index:1000;padding:20px;backdrop-filter:blur(2px)}
+  .overlay.on{display:flex}
+  .modal{background:var(--card);border-radius:16px;border:1px solid var(--line);box-shadow:var(--shadow-lift);width:min(440px,100%);padding:22px}
+  .modal h2{font-family:"Instrument Serif",serif;font-weight:400;font-size:26px;margin:0 0 14px}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:4px}
+  .field input,.field textarea{
+    width:100%;font-family:inherit;font-size:14px;color:var(--ink);
+    background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 10px;outline:none;
+  }
+  .field input:focus,.field textarea:focus{border-color:var(--ink)}
+  .field textarea{resize:vertical;min-height:52px}
+  .field .hint{font-size:11px;color:var(--ink-soft);margin-top:3px}
+  .modal-foot{display:flex;justify-content:space-between;align-items:center;margin-top:18px}
+  .modal-foot .right{display:flex;gap:8px}
+  .btn{font-family:inherit;font-weight:600;font-size:13px;padding:9px 16px;border-radius:8px;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink)}
+  .btn:hover{border-color:var(--ink)}
+  .btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .btn.primary:hover{opacity:.9}
+  .btn.text-danger{border:none;background:none;color:var(--cph);padding:9px 4px}
+  .btn.text-danger:hover{text-decoration:underline}
+
+  /* ---------- Print ---------- */
+  @media print{
+    body{height:auto;overflow:visible;background:#fff;display:block}
+    header{border:none}.tools,.legend,.add-act,.add-day,.handle,.del,.save-pill{display:none!important}
+    .board-wrap{overflow:visible;padding:0}
+    .board{display:block}
+    .col{break-inside:avoid;width:100%;max-height:none;margin-bottom:14px;box-shadow:none;border:1px solid #ccc;page-break-inside:avoid}
+    .acts{overflow:visible}
+    .card{box-shadow:none;break-inside:avoid}
+  }
+  @media (max-width:520px){
+    .board{display:block}
+    .col{width:100%;flex:none;max-height:none;margin-bottom:16px}
+    .add-day{width:100%}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="head-row">
+    <div class="title-wrap">
+      <p class="kicker">June 16 – 26, 2026 · 11 Days</p>
+      <h1>Raufman Family <em>Europe</em></h1>
+      <div class="sub">Copenhagen · Amsterdam · Paris</div>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--cph)"></i>Copenhagen</span>
+        <span><i class="dot" style="background:var(--ams)"></i>Amsterdam</span>
+        <span><i class="dot" style="background:var(--par)"></i>Paris</span>
+      </div>
+    </div>
+    <div class="tools">
+      <span class="save-pill" id="savePill"><i class="dot"></i><span id="saveText">Loading…</span></span>
+      <button class="tool" id="btnExport">↓ Export</button>
+      <button class="tool" id="btnImport">↑ Import</button>
+      <button class="tool" id="btnPrint">⎙ Print</button>
+      <button class="tool danger" id="btnReset">↺ Reset</button>
+      <input type="file" id="fileInput" accept="application/json" hidden>
+    </div>
+  </div>
+</header>
+
+<div class="board-wrap">
+  <div class="board" id="board"></div>
+</div>
+
+<!-- Edit / Add modal -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h2 id="modalTitle">Edit activity</h2>
+    <div class="field">
+      <label>Time</label>
+      <input id="fTime" placeholder="e.g. 10:00 AM, Morning, or leave blank">
+    </div>
+    <div class="field">
+      <label>Activity</label>
+      <textarea id="fText" placeholder="What's happening"></textarea>
+    </div>
+    <div class="field">
+      <label>Note <span style="font-weight:400;text-transform:none;letter-spacing:0;color:#b3a98f">(optional)</span></label>
+      <textarea id="fNote" placeholder="Details, sub-stops, reminders…"></textarea>
+      <div class="hint">Tip: put each sub-stop on its own line.</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn text-danger" id="mDelete">Delete</button>
+      <div class="right">
+        <button class="btn" id="mCancel">Cancel</button>
+        <button class="btn primary" id="mSave">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================ Default itinerary ============================ */
+const CITY = {Copenhagen:"var(--cph)", Amsterdam:"var(--ams)", Paris:"var(--par)"};
+let UID = 1; const uid = () => "id"+(UID++)+"-"+Math.random().toString(36).slice(2,6);
+
+function makeDefault(){
+  const d = (dow,date,city,title,note,acts)=>({
+    id:uid(), dow, date, city, title, note:note||"",
+    activities:acts.map(a=>({id:uid(), time:a[0]||"", text:a[1], note:a[2]||""}))
+  });
+  return {
+    title:"Raufman Family Europe",
+    days:[
+      d("Tue","Jun 16","Copenhagen","Arrival","Early bedtime to recover from jet lag",[
+        ["3:55 PM","Arrive Copenhagen"],
+        ["4:00–6:00 PM","Check in — BaseStack by Tribera, Copenhagen Bryggen"],
+        ["6:30 PM","Walk Nyhavn Harbor"],
+        ["7:30 PM","Dinner along Nyhavn waterfront"],
+        ["8:30 PM","Walk through King's Garden (Kongens Have)"],
+      ]),
+      d("Wed","Jun 17","Copenhagen","Classic Copenhagen","Stay through the evening lights and rides",[
+        ["8:30 AM","Breakfast"],
+        ["10:00 AM","Rosenborg Castle"],
+        ["12:30 PM","Lunch at Torvehallerne Market"],
+        ["2:00 PM","Canal Boat Tour"],
+        ["4:00 PM","Return to hotel / downtime"],
+        ["6:00 PM","Tivoli Gardens"],
+        ["","Dinner inside Tivoli"],
+      ]),
+      d("Thu","Jun 18","Copenhagen","Science & Adventure","Evening free for harbor exploration",[
+        ["9:00 AM","Experimentarium Science Museum"],
+        ["12:30 PM","Lunch"],
+        ["2:00 PM","CopenHill","Rooftop hiking trail\nClimbing activities\nPanoramic city views"],
+        ["5:00 PM","Reffen Street Food Market"],
+      ]),
+      d("Fri","Jun 19","Copenhagen","Copenhagen → Amsterdam","Travel day",[
+        ["Morning","Rent bicycles or cargo bikes","Lakes district\nWaterfront\nLocal neighborhoods"],
+        ["1:00 PM","Lunch"],
+        ["3:00 PM","Return to hotel"],
+        ["5:00 PM","Travel to airport"],
+        ["7:30 PM","Flight to Amsterdam"],
+        ["9:00 PM","Arrive Amsterdam — check in: Cityden BoLo District"],
+      ]),
+      d("Sat","Jun 20","Amsterdam","Canals & City","",[
+        ["9:00 AM","Breakfast"],
+        ["10:00 AM","Amsterdam Canal Cruise"],
+        ["12:00 PM","Lunch"],
+        ["1:30 PM","Explore Jordaan District"],
+        ["3:30 PM","Dutch pancakes"],
+        ["4:30 PM","Vondelpark"],
+        ["6:30 PM","Dinner"],
+      ]),
+      d("Sun","Jun 21","Amsterdam","Science Museum Day","",[
+        ["9:30 AM","NEMO Science Museum","Hands-on exhibits"],
+        ["","Lunch at museum"],
+        ["","Continue exploring museum"],
+        ["4:00 PM","Waterfront walk"],
+        ["6:30 PM","Dinner"],
+      ]),
+      d("Mon","Jun 22","Amsterdam","Windmills & Countryside","Free evening",[
+        ["9:00 AM","Train to Zaanse Schans","Windmills\nCheese making\nWooden shoe workshops\nHistoric village"],
+        ["","Lunch in village"],
+        ["3:00 PM","Return to Amsterdam"],
+      ]),
+      d("Tue","Jun 23","Paris","Amsterdam → Paris","Watch the Eiffel Tower sparkle after dark",[
+        ["11:00 AM","Anne Frank House"],
+        ["12:30 PM","Lunch"],
+        ["1:30 PM","Head to Amsterdam Centraal"],
+        ["3:10 PM","Eurostar to Paris"],
+        ["6:38 PM","Arrive Paris — check into hotel"],
+        ["8:00 PM","Evening walk","Seine River\nTrocadéro\nEiffel Tower"],
+      ]),
+      d("Wed","Jun 24","Paris","Paris Highlights","",[
+        ["9:00 AM","Eiffel Tower"],
+        ["12:00 PM","Lunch"],
+        ["2:00 PM","Luxembourg Gardens","Playground\nModel sailboats\nPony rides\nRelaxation time"],
+        ["6:00 PM","Dinner"],
+        ["8:00 PM","Seine River Cruise"],
+      ]),
+      d("Thu","Jun 25","Paris","Paris Family Day","Evening stroll through Paris",[
+        ["9:30 AM","Musée d'Orsay"],
+        ["12:30 PM","Lunch"],
+        ["2:00 PM","Jardin d'Acclimatation","Amusement rides and attractions"],
+        ["6:30 PM","Farewell dinner"],
+      ]),
+      d("Fri","Jun 26","Paris","Departure","",[
+        ["Morning","Relaxed breakfast"],
+        ["","Neighborhood walk"],
+        ["","Transfer to CDG Airport"],
+        ["12:55 PM","Flight to Calgary"],
+        ["4:20 PM","Flight Calgary → Denver"],
+        ["6:50 PM","Arrive Denver"],
+      ]),
+    ]
+  };
+}
+
+/* ============================ State + persistence ============================ */
+let trip = makeDefault();
+const KEY = "raufman-europe-2026";
+let saveTimer=null;
+
+async function persist(){
+  setSave("saving");
+  try{
+    if(window.storage){ await window.storage.set(KEY, JSON.stringify(trip), false); }
+    setSave("saved");
+  }catch(e){ setSave("local"); }
+}
+function queueSave(){ clearTimeout(saveTimer); saveTimer=setTimeout(persist,400); }
+function setSave(s){
+  const pill=document.getElementById("savePill"), t=document.getElementById("saveText");
+  pill.classList.toggle("saved", s==="saved");
+  t.textContent = s==="saving"?"Saving…": s==="saved"?"Saved": s==="local"?"In-memory only": "Loading…";
+}
+async function loadSaved(){
+  try{ if(window.storage){ const r=await window.storage.get(KEY,false); if(r&&r.value) return JSON.parse(r.value); } }
+  catch(e){/* no saved value */}
+  return null;
+}
+
+/* ============================ Render ============================ */
+const board=document.getElementById("board");
+const dayById = id => trip.days.find(d=>d.id===id);
+const actIndex = (d,id) => d.activities.findIndex(a=>a.id===id);
+
+function render(){
+  board.innerHTML="";
+  trip.days.forEach(day=>{
+    const col=document.createElement("section");
+    col.className="col"; col.dataset.dayId=day.id;
+    col.style.setProperty("--city", CITY[day.city]||"var(--ink)");
+
+    const head=document.createElement("div"); head.className="col-head";
+    head.innerHTML=`
+      <div class="col-meta">
+        <span class="dow">${day.dow} · ${escapeHtml(day.date)}</span>
+        <span class="city-badge">${escapeHtml(day.city)}</span>
+      </div>
+      <div class="col-title" contenteditable="plaintext-only" spellcheck="false">${escapeHtml(day.title)}</div>
+      <div class="day-note" contenteditable="plaintext-only" spellcheck="false">${escapeHtml(day.note)}</div>`;
+    head.querySelector(".col-title").addEventListener("blur",e=>{ day.title=e.target.textContent.trim(); queueSave(); });
+    head.querySelector(".day-note").addEventListener("blur",e=>{ day.note=e.target.textContent.trim(); queueSave(); });
+    head.querySelector(".city-badge").addEventListener("click",()=>cycleCity(day));
+    head.querySelector(".city-badge").title="Click to change city color";
+    head.querySelector(".city-badge").style.cursor="pointer";
+    col.appendChild(head);
+
+    const acts=document.createElement("div"); acts.className="acts"; acts.dataset.dayId=day.id;
+    day.activities.forEach(a=> acts.appendChild(cardEl(day,a)));
+    col.appendChild(acts);
+
+    const foot=document.createElement("div"); foot.className="col-foot";
+    const add=document.createElement("button"); add.className="add-act"; add.textContent="+ Add activity";
+    add.addEventListener("click",()=>openModal(day.id,null));
+    foot.appendChild(add); col.appendChild(foot);
+
+    board.appendChild(col);
+  });
+
+  const addDay=document.createElement("button");
+  addDay.className="add-day"; addDay.innerHTML="+ Add day";
+  addDay.addEventListener("click",addNewDay);
+  board.appendChild(addDay);
+}
+
+function cardEl(day,a){
+  const c=document.createElement("div"); c.className="card";
+  c.dataset.dayId=day.id; c.dataset.actId=a.id;
+  const left=document.createElement("div");
+  left.innerHTML = (a.time?`<div class="time">${escapeHtml(a.time)}</div>`:"")
+    + `<div class="text">${escapeHtml(a.text)||"<span style='color:#b3a98f'>Untitled</span>"}</div>`
+    + (a.note?`<div class="note">${escapeHtml(a.note).replace(/\n/g,"<br>")}</div>`:"");
+  const right=document.createElement("div"); right.className="right";
+  const handle=document.createElement("div"); handle.className="handle"; handle.textContent="⠿"; handle.title="Drag to move";
+  const del=document.createElement("button"); del.className="del"; del.innerHTML="✕"; del.title="Delete";
+  del.addEventListener("click",e=>{ e.stopPropagation(); const i=actIndex(day,a.id); if(i>-1){day.activities.splice(i,1); render(); queueSave();} });
+  right.appendChild(handle); right.appendChild(del);
+  c.appendChild(left); c.appendChild(right);
+  c.addEventListener("click",e=>{ if(dragMoved) return; openModal(day.id,a.id); });
+  attachDrag(handle,c);
+  return c;
+}
+
+function cycleCity(day){
+  const order=["Copenhagen","Amsterdam","Paris"];
+  day.city = order[(order.indexOf(day.city)+1)%order.length];
+  render(); queueSave();
+}
+function addNewDay(){
+  trip.days.push({id:uid(),dow:"Day",date:"New",city:"Paris",title:"New day",note:"",activities:[]});
+  render(); queueSave();
+  board.scrollLeft = board.scrollWidth;
+}
+function escapeHtml(s){ return (s||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+
+/* ============================ Modal ============================ */
+let editing={dayId:null,actId:null};
+const overlay=document.getElementById("overlay");
+const fTime=document.getElementById("fTime"), fText=document.getElementById("fText"), fNote=document.getElementById("fNote");
+
+function openModal(dayId,actId){
+  editing={dayId,actId};
+  const day=dayById(dayId);
+  document.getElementById("modalTitle").textContent = actId? "Edit activity":"Add activity";
+  document.getElementById("mDelete").style.display = actId? "block":"none";
+  if(actId){ const a=day.activities.find(x=>x.id===actId); fTime.value=a.time; fText.value=a.text; fNote.value=a.note; }
+  else { fTime.value=""; fText.value=""; fNote.value=""; }
+  overlay.classList.add("on"); setTimeout(()=>fText.focus(),30);
+}
+function closeModal(){ overlay.classList.remove("on"); }
+document.getElementById("mCancel").addEventListener("click",closeModal);
+overlay.addEventListener("click",e=>{ if(e.target===overlay) closeModal(); });
+document.getElementById("mSave").addEventListener("click",()=>{
+  const day=dayById(editing.dayId); if(!day) return;
+  const vals={time:fTime.value.trim(), text:fText.value.trim(), note:fNote.value.trim()};
+  if(editing.actId){ Object.assign(day.activities.find(x=>x.id===editing.actId), vals); }
+  else { day.activities.push({id:uid(),...vals}); }
+  closeModal(); render(); queueSave();
+});
+document.getElementById("mDelete").addEventListener("click",()=>{
+  const day=dayById(editing.dayId); const i=actIndex(day,editing.actId);
+  if(i>-1) day.activities.splice(i,1);
+  closeModal(); render(); queueSave();
+});
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeModal(); });
+
+/* ============================ Pointer drag & drop ============================ */
+let drag=null, dragMoved=false;
+function attachDrag(handle,card){
+  handle.addEventListener("pointerdown",e=>{
+    if(e.button!==0 && e.pointerType==="mouse") return;
+    e.preventDefault();
+    const rect=card.getBoundingClientRect();
+    drag={card, offX:e.clientX-rect.left, offY:e.clientY-rect.top, w:rect.width,
+          startX:e.clientX, startY:e.clientY, ghost:null, ph:null, started:false};
+    dragMoved=false;
+    handle.setPointerCapture(e.pointerId);
+    handle.addEventListener("pointermove",onMove);
+    handle.addEventListener("pointerup",onUp,{once:true});
+    handle.addEventListener("pointercancel",onUp,{once:true});
+  });
+}
+function onMove(e){
+  if(!drag) return;
+  const dist=Math.hypot(e.clientX-drag.startX, e.clientY-drag.startY);
+  if(!drag.started){
+    if(dist<6) return;
+    drag.started=true; dragMoved=true;
+    // ghost
+    const g=drag.card.cloneNode(true);
+    g.classList.add("ghost"); g.style.width=drag.w+"px";
+    g.querySelector(".right")?.remove();
+    document.body.appendChild(g); drag.ghost=g;
+    // placeholder + hide original
+    const ph=document.createElement("div"); ph.className="placeholder"; drag.ph=ph;
+    drag.card.parentNode.insertBefore(ph,drag.card);
+    drag.card.classList.add("dragging");
+    drag.card.style.display="none";
+  }
+  drag.ghost.style.left=(e.clientX-drag.offX)+"px";
+  drag.ghost.style.top=(e.clientY-drag.offY)+"px";
+
+  const list=listUnder(e.clientX,e.clientY);
+  if(list){
+    const before=cardAfter(list,e.clientY);
+    if(before) list.insertBefore(drag.ph,before); else list.appendChild(drag.ph);
+  }
+  document.querySelectorAll(".acts").forEach(a=>a.classList.toggle("drop-empty", a===list && a.children.length<=1));
+}
+function listUnder(x,y){
+  const el=document.elementFromPoint(x,y); if(!el) return null;
+  return el.closest(".acts") || (el.closest(".col")?.querySelector(".acts")) || null;
+}
+function cardAfter(list,y){
+  const cards=[...list.querySelectorAll(".card:not(.dragging)")];
+  for(const c of cards){ const r=c.getBoundingClientRect(); if(y < r.top + r.height/2) return c; }
+  return null;
+}
+function onUp(e){
+  if(!drag) return;
+  if(drag.started){
+    const targetList=drag.ph.parentNode;
+    const newDayId=targetList.dataset.dayId;
+    // index among real cards in target list
+    let idx=0; for(const node of targetList.children){ if(node===drag.ph) break; if(node.classList.contains("card")) idx++; }
+    const srcDay=dayById(drag.card.dataset.dayId);
+    const tgtDay=dayById(newDayId);
+    const si=actIndex(srcDay,drag.card.dataset.actId);
+    const [moved]=srcDay.activities.splice(si,1);
+    if(srcDay===tgtDay && si<idx) idx--;        // account for removal shift
+    tgtDay.activities.splice(idx,0,moved);
+    drag.ghost.remove();
+    document.querySelectorAll(".acts").forEach(a=>a.classList.remove("drop-empty"));
+    render(); queueSave();
+  }
+  drag=null;
+  setTimeout(()=>{dragMoved=false;},0);
+}
+
+/* ============================ Toolbar ============================ */
+document.getElementById("btnExport").addEventListener("click",()=>{
+  const blob=new Blob([JSON.stringify(trip,null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download="raufman-europe-2026.json"; a.click(); URL.revokeObjectURL(a.href);
+});
+document.getElementById("btnImport").addEventListener("click",()=>document.getElementById("fileInput").click());
+document.getElementById("fileInput").addEventListener("change",e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{ try{ const data=JSON.parse(r.result);
+      if(!data||!Array.isArray(data.days)) throw 0;
+      trip=data; render(); persist(); }
+    catch{ alert("That file doesn't look like a valid itinerary export."); } };
+  r.readAsText(f); e.target.value="";
+});
+document.getElementById("btnPrint").addEventListener("click",()=>window.print());
+document.getElementById("btnReset").addEventListener("click",()=>{
+  if(confirm("Reset everything back to the original itinerary? Your current changes will be lost.")){
+    trip=makeDefault(); render(); persist();
+  }
+});
+
+/* ============================ Init ============================ */
+(async()=>{
+  const saved=await loadSaved();
+  if(saved && Array.isArray(saved.days)) trip=saved;
+  render();
+  setSave(window.storage? "saved":"local");
+})();
+</script>
+</body>
+</html>
